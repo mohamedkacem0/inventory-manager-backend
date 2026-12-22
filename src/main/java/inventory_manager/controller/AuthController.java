@@ -24,6 +24,10 @@ public class AuthController {
 
     @PostMapping("/register")
 public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
+    if (isBlank(request.getNombre()) || isBlank(request.getEmail()) || isBlank(request.getPassword())) {
+        return ResponseEntity.badRequest().body(java.util.Map.of("error", "Nombre, email y contraseña son obligatorios"));
+    }
+
     if (usuarioRepository.findByEmail(request.getEmail()).isPresent()) {
         return ResponseEntity.badRequest().body(java.util.Map.of("error", "Ese email ya está registrado"));
     }
@@ -41,6 +45,10 @@ public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
 
     @PostMapping("/login")
 public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+    if (isBlank(request.getEmail()) || isBlank(request.getPassword())) {
+        return ResponseEntity.badRequest().body(java.util.Map.of("error", "Email y contraseña son obligatorios"));
+    }
+
     var usuarioOpt = usuarioRepository.findByEmail(request.getEmail());
 
     if (usuarioOpt.isEmpty()) {
@@ -59,4 +67,8 @@ public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         new AuthResponse(token, usuario.getNombre(), usuario.getEmail(), usuario.getRol())
     );
 }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
 }
