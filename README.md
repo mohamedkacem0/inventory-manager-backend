@@ -34,6 +34,9 @@ API REST para gestión de inventario (productos y categorías), con autenticaci�
 | POST | /api/productos | Crear producto | Sí |
 | PUT | /api/productos/:id | Actualizar producto | Sí |
 | DELETE | /api/productos/:id | Borrar producto | Sí |
+| POST | /api/productos/descripcion | Generar una descripción con IA (Gemini) | Sí |
+
+La IA necesita la variable de entorno `GEMINI_API_KEY`. Límite: 10 peticiones al día por usuario y 50 en total.
 
 ## Instalación local
 
