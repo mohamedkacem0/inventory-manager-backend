@@ -1,6 +1,6 @@
 # Inventory Manager - Backend
 
-API REST para gestión de inventario (productos y categorías), con autenticación JWT y roles.
+API REST para gestión de inventario (productos y categorías), con autenticación JWT y descripciones de producto generadas con IA (Gemini).
 
 ## Demo en vivo
 - Frontend: https://inventory-manager-frontend-three.vercel.app
@@ -20,6 +20,7 @@ API REST para gestión de inventario (productos y categorías), con autenticaci�
 - CRUD de productos, con relación a categoría
 - Filtrado de productos por categoría y por stock bajo
 - Rutas protegidas mediante filtro de seguridad personalizado
+- Generación de descripciones de producto con la API de Gemini
 
 ## Endpoints principales
 
@@ -36,7 +37,45 @@ API REST para gestión de inventario (productos y categorías), con autenticaci�
 | DELETE | /api/productos/:id | Borrar producto | Sí |
 | POST | /api/productos/descripcion | Generar una descripción con IA (Gemini) | Sí |
 
-La IA necesita la variable de entorno `GEMINI_API_KEY`. Límite: 10 peticiones al día por usuario y 50 en total.
+## Descripciones con IA
+
+`POST /api/productos/descripcion`
+
+```json
+{ "nombre": "Teclado mecánico" }
+```
+
+Respuesta:
+
+```json
+{ "descripcion": "..." }
+```
+
+Cómo funciona:
+1. La API comprueba el token JWT y valida el nombre (máximo 100 caracteres).
+2. Añade las instrucciones y la clave, y llama a Gemini. La clave solo está en el servidor.
+3. Extrae el texto de la respuesta (paso `model_output`), lo limita a 255 caracteres y lo devuelve.
+
+Límite: 10 peticiones al día por usuario y 50 en total. El contador está en memoria, así que se reinicia con el servidor.
+
+| Código | Motivo |
+|--------|--------|
+| 400 | Nombre vacío o demasiado largo |
+| 429 | Límite diario alcanzado |
+| 502 | Gemini ha fallado o no ha respondido |
+| 503 | Falta `GEMINI_API_KEY` |
+
+## Variables de entorno
+
+| Variable | Para qué | Por defecto |
+|----------|----------|-------------|
+| `DATABASE_URL` | URL JDBC de PostgreSQL | `jdbc:postgresql://localhost:5432/inventory_manager` |
+| `DATABASE_USERNAME` | Usuario de la base de datos | `postgres` |
+| `DATABASE_PASSWORD` | Contraseña de la base de datos | `postgres` |
+| `JWT_SECRET` | Clave para firmar los tokens (mínimo 32 caracteres) | Aleatoria en cada arranque |
+| `GEMINI_API_KEY` | Clave de la API de Gemini | Vacía (la IA queda desactivada) |
+| `GEMINI_MODEL` | Modelo de Gemini | `gemini-3.5-flash` |
+| `PORT` | Puerto del servidor | `8080` |
 
 ## Instalación local
 
@@ -61,4 +100,12 @@ La app arranca en `http://localhost:8080`, usando por defecto una conexión loca
 
 bash
 docker build -t inventory-manager-backend .
-docker run -p 8080:8080 inventory-manager-backend
+docker run -p 8080:8080 \
+  -e DATABASE_URL=jdbc:postgresql://host.docker.internal:5432/inventory_manager \
+  -e DATABASE_USERNAME=postgres \
+  -e DATABASE_PASSWORD=tu_contraseña \
+  -e GEMINI_API_KEY=tu_clave \
+  inventory-manager-backend
+
+
+En Linux, añade `--add-host=host.docker.internal:host-gateway` al comando.
