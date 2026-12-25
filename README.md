@@ -79,26 +79,26 @@ Límite: 10 peticiones al día por usuario y 50 en total. El contador está en m
 
 ## Instalación local
 
-bash
+```bash
 git clone https://github.com/mohamedkacem0/inventory-manager-backend.git
 cd inventory-manager-backend
-
+```
 
 Crea la base de datos en PostgreSQL:
-sql
+```sql
 CREATE DATABASE inventory_manager;
-
+```
 
 Ejecuta:
-bash
+```bash
 mvn spring-boot:run
-
+```
 
 La app arranca en `http://localhost:8080`, usando por defecto una conexión local a PostgreSQL (usuario `postgres`, ajustable en `application.properties`).
 
 ##  Docker
 
-bash
+```bash
 docker build -t inventory-manager-backend .
 docker run -p 8080:8080 \
   -e DATABASE_URL=jdbc:postgresql://host.docker.internal:5432/inventory_manager \
@@ -106,6 +106,6 @@ docker run -p 8080:8080 \
   -e DATABASE_PASSWORD=tu_contraseña \
   -e GEMINI_API_KEY=tu_clave \
   inventory-manager-backend
-
+```
 
 En Linux, añade `--add-host=host.docker.internal:host-gateway` al comando.

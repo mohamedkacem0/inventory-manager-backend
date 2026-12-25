@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/categorias")
@@ -26,7 +27,12 @@ public class CategoriaController {
     }
 
     @PostMapping
-    public ResponseEntity<Categoria> create(@RequestBody Categoria categoria) {
+    public ResponseEntity<?> create(@RequestBody Categoria categoria) {
+        String nombre = categoria.getNombre();
+        if (nombre == null || nombre.isBlank() || nombre.length() > 255) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Escribe un nombre de categoría (máximo 255 caracteres)"));
+        }
+        categoria.setId(null); // POST siempre crea, nunca sobrescribe
         Categoria saved = categoriaRepository.save(categoria);
         return ResponseEntity.status(201).body(saved);
     }

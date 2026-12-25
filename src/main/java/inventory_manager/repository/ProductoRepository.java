@@ -6,5 +6,6 @@ import java.util.List;
 
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
     List<Producto> findByCategoriaId(Long categoriaId);
+    List<Producto> findByCategoriaIdAndStockLessThan(Long categoriaId, Integer cantidad);
     List<Producto> findByStockLessThan(Integer cantidad);
 }
