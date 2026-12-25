@@ -6,6 +6,8 @@ API REST para gestión de inventario (productos y categorías), con autenticaci�
 - Frontend: https://inventory-manager-frontend-three.vercel.app
 - API: https://inventory-manager-backend-42lq.onrender.com
 
+El servidor de Render se apaga cuando nadie lo usa, así que la primera petición puede tardar unos 2 minutos.
+
 ## Tecnologías
 - Java 21 + Spring Boot
 - Spring Security + JWT
@@ -15,10 +17,12 @@ API REST para gestión de inventario (productos y categorías), con autenticaci�
 
 ## Funcionalidades
 - Registro e inicio de sesión con contraseñas encriptadas (BCrypt)
-- Autenticación stateless mediante JWT
-- CRUD de categorías
+- Autenticación stateless mediante JWT (el token dura 7 días)
+- Crear, listar y borrar categorías (al borrar una, sus productos se quedan sin categoría)
 - CRUD de productos, con relación a categoría
-- Filtrado de productos por categoría y por stock bajo
+- Filtrado de productos por categoría y por stock bajo, por separado o a la vez
+- Validación de datos, con mensajes de error claros
+- Inventario compartido: todos los usuarios ven y gestionan los mismos productos y categorías
 - Rutas protegidas mediante filtro de seguridad personalizado
 - Generación de descripciones de producto con la API de Gemini
 
@@ -36,6 +40,31 @@ API REST para gestión de inventario (productos y categorías), con autenticaci�
 | PUT | /api/productos/:id | Actualizar producto | Sí |
 | DELETE | /api/productos/:id | Borrar producto | Sí |
 | POST | /api/productos/descripcion | Generar una descripción con IA (Gemini) | Sí |
+
+### Crear o actualizar un producto
+
+```json
+{
+  "nombre": "Teclado mecánico",
+  "descripcion": "Texto opcional",
+  "stock": 4,
+  "precio": 45,
+  "categoria": { "id": 1 }
+}
+```
+
+- `nombre`, `stock` y `precio` son obligatorios. El stock y el precio no pueden ser negativos.
+- `nombre` y `descripcion` admiten 255 caracteres como máximo.
+- `POST` siempre crea un producto nuevo, aunque se envíe un `id`.
+- `PUT` sustituye todos los datos: si no se envía `categoria`, el producto se queda sin categoría.
+
+### Errores
+
+| Código | Motivo |
+|--------|--------|
+| 400 | Datos incorrectos o login fallido. Las validaciones devuelven `{ "error": "mensaje" }` |
+| 401 | Falta el token, o es incorrecto o ha caducado |
+| 404 | El producto o la categoría no existe |
 
 ## Descripciones con IA
 
@@ -79,6 +108,8 @@ Límite: 10 peticiones al día por usuario y 50 en total. El contador está en m
 
 ## Instalación local
 
+Necesitas Java 21, Maven y PostgreSQL.
+
 ```bash
 git clone https://github.com/mohamedkacem0/inventory-manager-backend.git
 cd inventory-manager-backend
@@ -96,7 +127,17 @@ mvn spring-boot:run
 
 La app arranca en `http://localhost:8080`, usando por defecto una conexión local a PostgreSQL (usuario `postgres`, ajustable en `application.properties`).
 
-##  Docker
+## Tests
+
+Necesitan PostgreSQL en marcha, con la base de datos `inventory_manager` creada:
+
+```bash
+mvn test
+```
+
+`ApiErrorsTests` llama a la API por HTTP y comprueba los códigos de error, las validaciones y los filtros. Al terminar borra los datos que crea.
+
+## Docker
 
 ```bash
 docker build -t inventory-manager-backend .
