@@ -9,6 +9,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.charset.StandardCharsets;
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -26,6 +28,11 @@ public class AuthController {
 public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
     if (isBlank(request.getNombre()) || isBlank(request.getEmail()) || isBlank(request.getPassword())) {
         return ResponseEntity.badRequest().body(java.util.Map.of("error", "Nombre, email y contraseña son obligatorios"));
+    }
+
+    // BCrypt no admite contraseñas de más de 72 bytes
+    if (request.getPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
+        return ResponseEntity.badRequest().body(java.util.Map.of("error", "La contraseña es demasiado larga"));
     }
 
     if (usuarioRepository.findByEmail(request.getEmail()).isPresent()) {
