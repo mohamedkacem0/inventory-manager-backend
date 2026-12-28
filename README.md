@@ -2,6 +2,8 @@
 
 API REST para gestión de inventario (productos y categorías), con autenticación JWT y descripciones de producto generadas con IA (Gemini).
 
+Portfolio: https://mohamed-hadj-kacem.vercel.app
+
 ## Demo en vivo
 - Frontend: https://inventory-manager-frontend-three.vercel.app
 - API: https://inventory-manager-backend-42lq.onrender.com
